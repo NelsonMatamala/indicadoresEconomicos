@@ -62,6 +62,9 @@ public class AdapterIndicadores extends RecyclerView.Adapter<AdapterIndicadores.
             if(tipoData.equals("bitcoin") || tipoData.equals("cobre") ){
                 tipoValor.setText("$US");
             }
+            if (tipoData.equals("ipsa")) {
+                tipoValor.setText(R.string.points);
+            }
 
             fechaText.setText(utils.dateUtcToString(indicadorModel.getFecha()));
             valorText.setText(utils.decimalFormat(indicadorModel.getValor()));

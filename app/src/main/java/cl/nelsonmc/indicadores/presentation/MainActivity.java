@@ -162,6 +162,19 @@ public class MainActivity extends BaseActivity {
             binding.swipeRefresh.setRefreshing(false);
         });
 
+        viewModel.getIpsaListObserver().observe(this, serieIndicador -> {
+            if (serieIndicador != null) {
+                binding.nScroll.fechaIpsaTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
+                binding.nScroll.valorIpsaTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
+                if (serieIndicador.size() > 1 && viewModel.checkValueDecreased(
+                        serieIndicador.get(0).getValor(), serieIndicador.get(1).getValor())) {
+                    binding.nScroll.trendingIpsa.setImageDrawable(
+                            ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
+                }
+            }
+            binding.swipeRefresh.setRefreshing(false);
+        });
+
     }
 
     private void setUpView() {
@@ -183,7 +196,7 @@ public class MainActivity extends BaseActivity {
     }
 
     public void goToIndicador(View view) {
-        String json = sharedPreferences.getDataByName((String) view.getTag());
+        String json = sharedPreferences.getIndicatorDataByName((String) view.getTag());
         if (json == null || json.isEmpty()) {
             return;
         }
@@ -270,6 +283,7 @@ public class MainActivity extends BaseActivity {
         appendIndicatorSummary(sb, utils.capitalize(getString(R.string.libra_de_cobre)), binding.nScroll.valorCobreTextView.getText(), binding.nScroll.fechaCobreTextView.getText(), "USD");
         appendIndicatorSummary(sb, utils.capitalize(getString(R.string.desempleo)), binding.nScroll.valorDesempleoTextView.getText(), binding.nScroll.fechaDesempleoTextView.getText(), "%");
         appendIndicatorSummary(sb, getString(R.string.bitcoin), binding.nScroll.valorBitcoinTextView.getText(), binding.nScroll.fechaBitcoinTextView.getText(), "USD");
+        appendIndicatorSummary(sb, getString(R.string.ipsa), binding.nScroll.valorIpsaTextView.getText(), binding.nScroll.fechaIpsaTextView.getText(), getString(R.string.points));
 
         sb.append("\n").append(getString(R.string.share_download_prompt))
                 .append("\n").append(getString(R.string.share_playstore_url));

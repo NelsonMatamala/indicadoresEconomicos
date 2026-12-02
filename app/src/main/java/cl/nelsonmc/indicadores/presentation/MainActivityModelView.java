@@ -14,18 +14,21 @@ import cl.nelsonmc.indicadores.BaseApplication;
 import cl.nelsonmc.indicadores.common.Utils;
 import cl.nelsonmc.indicadores.domain.model.IndicadorList;
 import cl.nelsonmc.indicadores.domain.repository.MainRepository;
-import cl.nelsonmc.indicadores.domain.repository.RemoteData;
+import cl.nelsonmc.indicadores.domain.repository.FindicRemoteData;
+import cl.nelsonmc.indicadores.domain.repository.IndicadoresClRemoteData;
 
 public class MainActivityModelView extends AndroidViewModel {
     @Inject
-    RemoteData client;
+    FindicRemoteData findicClient;
+    @Inject
+    IndicadoresClRemoteData indicadoresClClient;
     private final MainRepository repository;
     private final Utils utils;
 
     public MainActivityModelView(@NonNull Application application) {
         super(application);
         ((BaseApplication) getApplication()).getRetrofitComponent().inject(this);
-        repository = new MainRepository(client);
+        repository = new MainRepository(indicadoresClClient, findicClient);
         utils = new Utils();
         repository.loadData();
     }
@@ -66,6 +69,10 @@ public class MainActivityModelView extends AndroidViewModel {
 
     public LiveData<List<IndicadorList>> getBitcoinListObserver() {
         return repository.bitcoin;
+    }
+
+    public LiveData<List<IndicadorList>> getIpsaListObserver() {
+        return repository.ipsa;
     }
 
     public void updateValues() {

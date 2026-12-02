@@ -8,6 +8,10 @@ public class Constants {
 
     //SharedPreferences
     public static final String MODE_UI = "optionMode";
+    public static final String CACHE_SOURCE_INDICADORES_CL = "indicadores_cl";
+    public static final String CACHE_SOURCE_FINDIC = "findic";
+    public static final String CACHE_SOURCE_MERGED = "merged";
+    public static final String CACHE_SOURCE_LEGACY = "legacy";
 
     //Arguments
     public static final String DATAYPE =  "tipoData";
@@ -25,4 +29,5 @@ public class Constants {
     public static final String COBRE = "cobre";
     public static final String DESEMPLEO = "desempleo";
     public static final String BITCOIN = "bitcoin";
+    public static final String IPSA = "ipsa";
 }

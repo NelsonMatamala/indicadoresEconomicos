@@ -65,7 +65,7 @@ public class IndicadorActivity extends BaseActivity {
         Objects.requireNonNull(getSupportActionBar()).setTitle(dataType.toUpperCase());
 
         Gson gson = new Gson();
-        String json = sharedPreferences.getDataByName(dataType);
+        String json = sharedPreferences.getIndicatorDataByName(dataType);
         Type type = new TypeToken<ArrayList<IndicadorList>>() {}.getType();
         indicadorList = gson.fromJson(json, type);
 
@@ -198,4 +198,3 @@ public class IndicadorActivity extends BaseActivity {
     }
 
 }
-
