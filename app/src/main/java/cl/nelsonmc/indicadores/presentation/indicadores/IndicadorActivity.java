@@ -145,15 +145,15 @@ public class IndicadorActivity extends BaseActivity {
         lineDataSet.setFillAlpha(80);
         Legend legend = lineChart.getLegend();
         legend.setEnabled(false);
-        lineDataSet.setDrawCircles(true); // muestra puntos para poder tocarlos o verlos claramente
-        lineDataSet.setCircleRadius(3f);
-        lineDataSet.setCircleColor(Color.BLUE);
+        lineDataSet.setDrawCircles(false);
         lineDataSet.setDrawHighlightIndicators(true);
         dataSets.add(lineDataSet);
 
         LineData data = new LineData(dataSets);
         lineChart.setData(data);
-        lineChart.setMarker(new CustomMarkerView(this, dateList));
+        CustomMarkerView markerView = new CustomMarkerView(this, dateList);
+        markerView.setChartView(lineChart);
+        lineChart.setMarker(markerView);
         lineChart.invalidate();
     }
 
