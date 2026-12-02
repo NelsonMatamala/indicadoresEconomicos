@@ -213,8 +213,9 @@ public class MainActivity extends BaseActivity {
 
     public void goToIndicador(View view) {
         String indicatorKey = (String) view.getTag();
-        ArrayList<IndicadorList> values = sharedPreferences.getIndicatorValuesByName(indicatorKey);
-        if (!hasValidLatest(values)) {
+        String cachedData = sharedPreferences.getIndicatorDataByName(indicatorKey);
+        if (cachedData == null || cachedData.trim().isEmpty()
+                || "null".equals(cachedData.trim()) || "[]".equals(cachedData.trim())) {
             return;
         }
         Intent intent = new Intent(MainActivity.this, IndicadorActivity.class);

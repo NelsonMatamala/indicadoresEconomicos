@@ -50,11 +50,26 @@
                 android:textStyle="bold"
                 tools:text="924.88" />
 
-            <com.github.mikephil.charting.charts.LineChart
-                android:id="@+id/reportingChart"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:background="@color/colorBackground" />
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <com.github.mikephil.charting.charts.LineChart
+                    android:id="@+id/reportingChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@color/colorBackground"
+                    android:visibility="invisible" />
+
+                <ProgressBar
+                    android:id="@+id/chartLoadingIndicator"
+                    style="?android:attr/progressBarStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:indeterminateTint="@color/colorAccent" />
+            </FrameLayout>
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
