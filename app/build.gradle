@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'
 
 def localProps = new Properties()
 def localPropsFile = rootProject.file("local.properties")
@@ -31,7 +32,10 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        manifestPlaceholders = [ADMOB_APP_ID: adMobTestAppId]
+        manifestPlaceholders = [
+                ADMOB_APP_ID: adMobTestAppId,
+                CRASHLYTICS_COLLECTION_ENABLED: "false"
+        ]
         resValue "string", "admob_banner_id", adMobTestBannerId
     }
 
@@ -62,7 +66,10 @@ android {
             if (keystorePath && keystorePassword && keystoreAlias && keystoreKeyPassword) {
                 signingConfig signingConfigs.release
             }
-            manifestPlaceholders = [ADMOB_APP_ID: adMobAppId]
+            manifestPlaceholders = [
+                    ADMOB_APP_ID: adMobAppId,
+                    CRASHLYTICS_COLLECTION_ENABLED: "true"
+            ]
             resValue "string", "admob_banner_id", adMobBannerId
         }
     }
@@ -70,6 +77,11 @@ android {
     buildFeatures {
         viewBinding true
     }
+}
+
+configurations.configureEach {
+    // The Android artifact already contains this helper; exclude the JVM copy to avoid duplicate classes.
+    exclude group: 'androidx.datastore', module: 'datastore-jvm'
 }
 
 dependencies {
@@ -88,7 +100,10 @@ dependencies {
     implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
     implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
     implementation 'com.google.android.gms:play-services-ads:24.7.0'
-    implementation 'com.google.firebase:firebase-analytics:21.3.0'
+    implementation platform('com.google.firebase:firebase-bom:34.19.0')
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation 'androidx.datastore:datastore-android:1.1.7'
 
     // Retrofit
     implementation 'com.squareup.retrofit2:retrofit:2.5.0'
