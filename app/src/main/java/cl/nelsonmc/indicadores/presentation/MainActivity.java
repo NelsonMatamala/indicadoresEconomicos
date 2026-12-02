@@ -11,16 +11,18 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import android.app.ActivityOptions;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
@@ -30,7 +32,10 @@ import com.google.android.gms.ads.MobileAds;
 import com.google.android.material.appbar.CollapsingToolbarLayout;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.List;
 
 
 import cl.nelsonmc.indicadores.R;
@@ -38,6 +43,7 @@ import cl.nelsonmc.indicadores.databinding.ActivityMainBinding;
 import cl.nelsonmc.indicadores.presentation.indicadores.IndicadorActivity;
 import cl.nelsonmc.indicadores.common.BaseActivity;
 import cl.nelsonmc.indicadores.common.Utils;
+import cl.nelsonmc.indicadores.domain.model.IndicadorList;
 
 public class MainActivity extends BaseActivity {
     private MainActivityModelView viewModel;
@@ -55,122 +61,100 @@ public class MainActivity extends BaseActivity {
         viewModel = new ViewModelProvider(this).get(MainActivityModelView.class);
 
         viewModel.getDolarListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaDolarTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorDolarTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingDolar.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));}
+                updateTrend(serieIndicador, binding.nScroll.trendingDolar);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getEuroListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaEuroTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorEuroTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingEuro.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));}
+                updateTrend(serieIndicador, binding.nScroll.trendingEuro);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getUFListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaUFTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorUFTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingUF.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingUF);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getIVPListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaIVPTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorIVPTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingIVP.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingIVP);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getIPCListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaIPCTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorIPCTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingIPC.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingIPC);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getUTMListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaUTMTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorUTMTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingUTM.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingUTM);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getIMACECListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaIMACECTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorIMACECTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingIMACEC.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingIMACEC);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getCobreListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaCobreTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorCobreTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingCobre.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingCobre);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getDesempleoListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaDesempleoTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorDesempleoTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingDesempleo.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingDesempleo);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getBitcoinListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaBitcoinTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorBitcoinTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if(viewModel.checkValueDecreased(serieIndicador.get(0).getValor(),serieIndicador.get(1).getValor())){
-                    binding.nScroll.trendingBitcoin.setImageDrawable(ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingBitcoin);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
 
         viewModel.getIpsaListObserver().observe(this, serieIndicador -> {
-            if (serieIndicador != null) {
+            if (hasValidLatest(serieIndicador)) {
                 binding.nScroll.fechaIpsaTextView.setText(viewModel.dateUtcToString(serieIndicador.get(0).getFecha()));
                 binding.nScroll.valorIpsaTextView.setText(viewModel.decimalFormat(serieIndicador.get(0).getValor()));
-                if (serieIndicador.size() > 1 && viewModel.checkValueDecreased(
-                        serieIndicador.get(0).getValor(), serieIndicador.get(1).getValor())) {
-                    binding.nScroll.trendingIpsa.setImageDrawable(
-                            ContextCompat.getDrawable(MainActivity.this, R.drawable.ic_trending_down));
-                }
+                updateTrend(serieIndicador, binding.nScroll.trendingIpsa);
             }
             binding.swipeRefresh.setRefreshing(false);
         });
@@ -195,13 +179,46 @@ public class MainActivity extends BaseActivity {
         binding.swipeRefresh.setOnRefreshListener(() -> viewModel.updateValues());
     }
 
+    private boolean hasValidLatest(List<IndicadorList> series) {
+        if (series == null || series.isEmpty() || series.get(0) == null) {
+            return false;
+        }
+        IndicadorList latest = series.get(0);
+        if (latest.getValor() == null || latest.getFecha() == null) {
+            return false;
+        }
+        try {
+            Float.parseFloat(latest.getValor());
+            viewModel.dateUtcToString(latest.getFecha());
+            return true;
+        } catch (RuntimeException error) {
+            return false;
+        }
+    }
+
+    private void updateTrend(List<IndicadorList> series, ImageView trendIcon) {
+        int iconRes = R.drawable.ic_trending_up;
+        if (series != null && series.size() > 1 && series.get(0) != null && series.get(1) != null
+                && series.get(0).getValor() != null && series.get(1).getValor() != null) {
+            try {
+                if (viewModel.checkValueDecreased(series.get(0).getValor(), series.get(1).getValor())) {
+                    iconRes = R.drawable.ic_trending_down;
+                }
+            } catch (RuntimeException ignored) {
+                // Keep the neutral/up icon when the previous observation is malformed.
+            }
+        }
+        trendIcon.setImageResource(iconRes);
+    }
+
     public void goToIndicador(View view) {
-        String json = sharedPreferences.getIndicatorDataByName((String) view.getTag());
-        if (json == null || json.isEmpty()) {
+        String indicatorKey = (String) view.getTag();
+        ArrayList<IndicadorList> values = sharedPreferences.getIndicatorValuesByName(indicatorKey);
+        if (!hasValidLatest(values)) {
             return;
         }
         Intent intent = new Intent(MainActivity.this, IndicadorActivity.class);
-        intent.putExtra(DATAYPE, (String) view.getTag());
+        intent.putExtra(DATAYPE, indicatorKey);
         startActivity(intent, ActivityOptions.makeSceneTransitionAnimation(MainActivity.this).toBundle());
     }
 
@@ -220,6 +237,20 @@ public class MainActivity extends BaseActivity {
             bottomSheetDialog = new BottomSheetDialog(this, R.style.BottomSheetDialogTheme);
             bottomSheetDialog.setContentView(R.layout.layout_bottom_sheet);
             uiModeOptions();
+            View indicadoresSourceCard = bottomSheetDialog.findViewById(R.id.sourceIndicatorsCard);
+            if (indicadoresSourceCard != null) {
+                indicadoresSourceCard.setOnClickListener(view -> {
+                    bottomSheetDialog.dismiss();
+                    openExternalUrl(getString(R.string.data_source_indicadores_url));
+                });
+            }
+            View findicSourceCard = bottomSheetDialog.findViewById(R.id.sourceFindicCard);
+            if (findicSourceCard != null) {
+                findicSourceCard.setOnClickListener(view -> {
+                    bottomSheetDialog.dismiss();
+                    openExternalUrl(getString(R.string.data_source_findic_url));
+                });
+            }
             RadioGroup radioGroup = bottomSheetDialog.findViewById(R.id.radio_group);
             if (radioGroup != null) {
                 radioGroup.setOnCheckedChangeListener((radioGroup1, checkedId) -> {
@@ -244,6 +275,14 @@ public class MainActivity extends BaseActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void openExternalUrl(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException ignored) {
+            // The source remains visible even if no browser is installed.
+        }
     }
 
     private void uiModeOptions() {

@@ -783,16 +783,5 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:autoLink="web"
-            android:gravity="center"
-            android:linksClickable="true"
-            android:paddingHorizontal="16dp"
-            android:paddingVertical="12dp"
-            android:text="@string/data_source_credit"
-            android:textColor="@color/colorFontValor"
-            android:textSize="12sp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

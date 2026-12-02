@@ -10,6 +10,7 @@ import com.google.gson.Gson;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.lang.reflect.Type;
 
 import cl.nelsonmc.indicadores.domain.model.IndicadorList;
 
@@ -55,6 +56,19 @@ public class SharedPreferencesManager {
             }
         }
         return getDataByName(indicator);
+    }
+
+    public ArrayList<IndicadorList> getIndicatorValuesByName(String indicator) {
+        String data = getIndicatorDataByName(indicator);
+        if (data.isEmpty()) {
+            return null;
+        }
+        try {
+            Type type = new com.google.gson.reflect.TypeToken<ArrayList<IndicadorList>>() {}.getType();
+            return new Gson().fromJson(data, type);
+        } catch (Exception error) {
+            return null;
+        }
     }
 
     public void setUIMode(String newValue) {

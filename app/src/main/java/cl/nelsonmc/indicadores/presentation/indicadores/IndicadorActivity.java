@@ -24,9 +24,6 @@ import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Objects;
 
@@ -61,19 +58,20 @@ public class IndicadorActivity extends BaseActivity {
         bottomNav.setOnNavigationItemSelectedListener( bottomListener );
 
         Bundle extras   = getIntent().getExtras();
-        dataType = extras != null ? extras.getString(DATAYPE) : "";
+        dataType = extras != null ? extras.getString(DATAYPE) : null;
+        if (dataType == null || dataType.trim().isEmpty()) {
+            finish();
+            return;
+        }
         Objects.requireNonNull(getSupportActionBar()).setTitle(dataType.toUpperCase());
 
-        Gson gson = new Gson();
-        String json = sharedPreferences.getIndicatorDataByName(dataType);
-        Type type = new TypeToken<ArrayList<IndicadorList>>() {}.getType();
-        indicadorList = gson.fromJson(json, type);
-
-        if (indicadorList == null) {
-            indicadorList = new ArrayList<>();
+        indicadorList = getValidIndicatorValues(sharedPreferences.getIndicatorValuesByName(dataType));
+        if (indicadorList.isEmpty()) {
+            finish();
+            return;
         }
 
-        if (!indicadorList.isEmpty() && indicatorValue != null) {
+        if (indicatorValue != null) {
             indicatorValue.setText(utils.decimalFormat(indicadorList.get(0).getValor()));
         }
 
@@ -85,6 +83,26 @@ public class IndicadorActivity extends BaseActivity {
         getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container, calcularFragment ).commit();
 
         createGraph();
+    }
+
+    private ArrayList<IndicadorList> getValidIndicatorValues(ArrayList<IndicadorList> values) {
+        ArrayList<IndicadorList> validValues = new ArrayList<>();
+        if (values == null) {
+            return validValues;
+        }
+        for (IndicadorList value : values) {
+            if (value == null || value.getValor() == null || value.getFecha() == null) {
+                continue;
+            }
+            try {
+                Float.parseFloat(value.getValor());
+                utils.dateUtcToString(value.getFecha());
+                validValues.add(value);
+            } catch (RuntimeException ignored) {
+                // Ignore malformed cached observations rather than crashing the detail screen.
+            }
+        }
+        return validValues;
     }
 
     private void createGraph(){
