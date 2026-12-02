@@ -83,6 +83,82 @@ public class MainRepository {
         disposables.clear();
     }
 
+    /** Fetches missing calendar years for a requested chart range and merges them into source caches. */
+    public ArrayList<IndicadorList> loadHistoricalYears(String indicatorKey, int firstYear, int lastYear) {
+        for (int year = firstYear; year <= lastYear; year++) {
+            fetchHistoricalYear(indicatorKey, year);
+        }
+        return getCombinedCachedData(indicatorKey);
+    }
+
+    private void fetchHistoricalYear(String indicatorKey, int year) {
+        if (hasIndicadoresClHistoricalEndpoint(indicatorKey)) {
+            try {
+                Observable<IndicadoresClData> request = getIndicadoresClHistoricalRequest(indicatorKey, year);
+                ArrayList<IndicadorList> values = normalizeIndicadoresClData(request.blockingFirst());
+                saveIndicatorData(indicatorKey, CACHE_SOURCE_INDICADORES_CL, values);
+                return;
+            } catch (RuntimeException error) {
+                Log.w(TAG, "indicadores.cl historical data failed for " + indicatorKey + " " + year
+                        + "; trying Findic", error);
+            }
+        }
+
+        try {
+            ArrayList<IndicadorList> values = normalizeFindicData(
+                    findic.getDataForYear(getFindicCode(indicatorKey), String.valueOf(year)).blockingFirst());
+            saveIndicatorData(indicatorKey, CACHE_SOURCE_FINDIC, values);
+            if (getPreferencesData(indicatorKey, CACHE_SOURCE_INDICADORES_CL) != null) {
+                mergeWithPrimaryCache(indicatorKey, values);
+            }
+        } catch (RuntimeException error) {
+            Log.w(TAG, "Findic historical data unavailable for " + indicatorKey + " " + year, error);
+        }
+    }
+
+    private boolean hasIndicadoresClHistoricalEndpoint(String indicatorKey) {
+        return DOLAR.equals(indicatorKey) || UF.equals(indicatorKey) || UTM.equals(indicatorKey);
+    }
+
+    private Observable<IndicadoresClData> getIndicadoresClHistoricalRequest(String indicatorKey, int year) {
+        String yearPath = String.valueOf(year);
+        if (DOLAR.equals(indicatorKey)) {
+            return indicadoresCl.getDolarForYear(yearPath);
+        } else if (UF.equals(indicatorKey)) {
+            return indicadoresCl.getUfForYear(yearPath);
+        } else if (UTM.equals(indicatorKey)) {
+            return indicadoresCl.getUtmForYear(yearPath);
+        }
+        throw new IllegalArgumentException("No annual indicadores.cl endpoint for " + indicatorKey);
+    }
+
+    private String getFindicCode(String indicatorKey) {
+        if (COBRE.equals(indicatorKey)) {
+            return "libra_cobre";
+        }
+        if (DESEMPLEO.equals(indicatorKey)) {
+            return "tasa_desempleo";
+        }
+        return indicatorKey;
+    }
+
+    private ArrayList<IndicadorList> getCombinedCachedData(String indicatorKey) {
+        ArrayList<IndicadorList> primary = getPreferencesData(indicatorKey, CACHE_SOURCE_INDICADORES_CL);
+        ArrayList<IndicadorList> fallback = getPreferencesData(indicatorKey, CACHE_SOURCE_FINDIC);
+        if (primary != null && fallback != null) {
+            return mergeWithPrimaryCache(indicatorKey, fallback);
+        }
+        if (primary != null) {
+            sharedPreferences.setActiveIndicatorSource(indicatorKey, CACHE_SOURCE_INDICADORES_CL);
+            return primary;
+        }
+        if (fallback != null) {
+            sharedPreferences.setActiveIndicatorSource(indicatorKey, CACHE_SOURCE_FINDIC);
+            return fallback;
+        }
+        return getPreferencesData(indicatorKey, CACHE_SOURCE_MERGED);
+    }
+
     private void fetchWithFallback(String indicatorKey, Observable<IndicadoresClData> primary,
                                    Observable<DataIndicador> fallback,
                                    MutableLiveData<List<IndicadorList>> liveData) {
@@ -154,7 +230,9 @@ public class MainRepository {
     }
 
     private void saveIndicatorData(String indicatorKey, String source, ArrayList<IndicadorList> values) {
-        sharedPreferences.setIndicadorValues(indicatorKey, source, values);
+        ArrayList<IndicadorList> existing = getPreferencesData(indicatorKey, source);
+        ArrayList<IndicadorList> merged = mergeSeriesByDate(existing, values);
+        sharedPreferences.setIndicadorValues(indicatorKey, source, merged);
     }
 
     private ArrayList<IndicadorList> mergeWithPrimaryCache(String indicatorKey,
@@ -165,19 +243,31 @@ public class MainRepository {
             return fallbackValues;
         }
 
-        java.util.Map<String, IndicadorList> valuesByDate = new java.util.HashMap<>();
-        for (IndicadorList value : primaryValues) {
-            valuesByDate.put(value.getFecha(), value);
-        }
         // For overlapping dates, prefer the provider response that succeeded for this refresh.
-        for (IndicadorList value : fallbackValues) {
-            valuesByDate.put(value.getFecha(), value);
-        }
-
-        ArrayList<IndicadorList> mergedValues = new ArrayList<>(valuesByDate.values());
-        validateAndSort(mergedValues);
+        ArrayList<IndicadorList> mergedValues = mergeSeriesByDate(primaryValues, fallbackValues);
         saveIndicatorData(indicatorKey, CACHE_SOURCE_MERGED, mergedValues);
         return mergedValues;
+    }
+
+    private ArrayList<IndicadorList> mergeSeriesByDate(List<IndicadorList> existing,
+                                                       List<IndicadorList> incoming) {
+        java.util.Map<String, IndicadorList> valuesByDate = new java.util.HashMap<>();
+        if (existing != null) {
+            for (IndicadorList value : existing) {
+                if (value != null && value.getFecha() != null) {
+                    valuesByDate.put(value.getFecha(), value);
+                }
+            }
+        }
+        if (incoming != null) {
+            for (IndicadorList value : incoming) {
+                if (value != null && value.getFecha() != null) {
+                    valuesByDate.put(value.getFecha(), value);
+                }
+            }
+        }
+        ArrayList<IndicadorList> mergedValues = new ArrayList<>(valuesByDate.values());
+        return validateAndSort(mergedValues);
     }
 
     private ArrayList<IndicadorList> normalizeIndicadoresClData(IndicadoresClData response) {

@@ -46,9 +46,144 @@
                 android:layout_marginTop="6dp"
                 android:textAlignment="center"
                 android:textColor="@color/colorFontValor"
-                android:textSize="18sp"
+                android:textSize="20sp"
+                android:layout_marginBottom="12dp"
                 android:textStyle="bold"
                 tools:text="924.88" />
+
+            <LinearLayout
+                android:id="@+id/chartRangeSelector"
+                android:layout_width="match_parent"
+                android:layout_height="38dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="24dp">
+
+                <LinearLayout
+                    android:id="@+id/rangeOneMonthOption"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rangeOneMonth"
+                        android:layout_width="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/chart_range_one_month"
+                        android:textColor="@color/colorCirculoPeso"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:id="@+id/rangeOneMonthUnderline"
+                        android:layout_width="24dp"
+                        android:layout_height="2dp"
+                        android:background="@color/colorAccent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/rangeDividerOneToSix"
+                    android:layout_width="1dp"
+                    android:layout_height="12dp"
+                    android:alpha="0.5"
+                    android:background="@color/colorCirculoPeso" />
+
+                <LinearLayout
+                    android:id="@+id/rangeSixMonthsOption"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rangeSixMonths"
+                        android:layout_width="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/chart_range_six_months"
+                        android:textColor="@color/colorCirculoPeso"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:id="@+id/rangeSixMonthsUnderline"
+                        android:layout_width="24dp"
+                        android:layout_height="2dp"
+                        android:background="@color/colorAccent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/rangeDividerSixToYear"
+                    android:layout_width="1dp"
+                    android:layout_height="12dp"
+                    android:alpha="0.5"
+                    android:background="@color/colorCirculoPeso" />
+
+                <LinearLayout
+                    android:id="@+id/rangeOneYearOption"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rangeOneYear"
+                        android:layout_width="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/chart_range_one_year"
+                        android:textColor="@color/colorCirculoPeso"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:id="@+id/rangeOneYearUnderline"
+                        android:layout_width="24dp"
+                        android:layout_height="2dp"
+                        android:background="@color/colorAccent"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <View
+                    android:id="@+id/rangeDividerYearToTwoYears"
+                    android:layout_width="1dp"
+                    android:layout_height="12dp"
+                    android:alpha="0.5"
+                    android:background="@color/colorCirculoPeso" />
+
+                <LinearLayout
+                    android:id="@+id/rangeTwoYearsOption"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/rangeTwoYears"
+                        android:layout_width="wrap_content"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/chart_range_two_years"
+                        android:textColor="@color/colorCirculoPeso"
+                        android:textSize="14sp" />
+
+                    <View
+                        android:id="@+id/rangeTwoYearsUnderline"
+                        android:layout_width="24dp"
+                        android:layout_height="2dp"
+                        android:background="@color/colorAccent"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
 
             <FrameLayout
                 android:layout_width="match_parent"

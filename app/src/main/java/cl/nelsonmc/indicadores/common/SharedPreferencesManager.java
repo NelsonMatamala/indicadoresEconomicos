@@ -93,6 +93,10 @@ public class SharedPreferencesManager {
         preferences.edit().putString(activeSourceKey(name), source).apply();
     }
 
+    public String getActiveIndicatorSource(String name) {
+        return preferences.getString(activeSourceKey(name), "");
+    }
+
     public ArrayList<IndicadorList> getIndicadorValues(String name, String source) {
         String data = getDataByName(cacheKey(name, source));
         if (data.isEmpty()) {

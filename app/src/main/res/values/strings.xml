@@ -31,4 +31,9 @@
     <string name="share_chooser">Compartir vía</string>
     <string name="share_download_prompt">Descárgalo en Google Play:</string>
     <string name="share_playstore_url">https://play.google.com/store/apps/details?id=cl.nelsonmc.indicadores</string>
+    <string name="chart_range_one_month">1M</string>
+    <string name="chart_range_six_months">6M</string>
+    <string name="chart_range_one_year">1A</string>
+    <string name="chart_range_two_years">2A</string>
+    <string name="chart_range_unavailable">No se pudieron cargar datos para ese rango.</string>
 </resources>

@@ -3,6 +3,7 @@ package cl.nelsonmc.indicadores.domain.repository;
 import cl.nelsonmc.indicadores.domain.model.DataIndicador;
 import io.reactivex.Observable;
 import retrofit2.http.GET;
+import retrofit2.http.Path;
 
 public interface FindicRemoteData {
     @GET("api/dolar")
@@ -37,4 +38,8 @@ public interface FindicRemoteData {
 
     @GET("api/ipsa")
     Observable<DataIndicador> getDataIPSA();
+
+    @GET("api/{indicator}/{year}")
+    Observable<DataIndicador> getDataForYear(@Path("indicator") String indicator,
+                                             @Path("year") String year);
 }

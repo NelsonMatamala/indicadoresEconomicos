@@ -1,6 +1,7 @@
 package cl.nelsonmc.indicadores.domain.repository.retrofitdi;
 
 import javax.inject.Singleton;
+import cl.nelsonmc.indicadores.presentation.indicadores.IndicadorActivity;
 import cl.nelsonmc.indicadores.presentation.MainActivityModelView;
 import dagger.Component;
 
@@ -9,4 +10,5 @@ import dagger.Component;
 @Component(modules = RetrofitModule.class)
 public interface RetrofitComponent {
     void inject(MainActivityModelView mainActivityModelView);
+    void inject(IndicadorActivity indicadorActivity);
 }
