@@ -4,7 +4,8 @@ import java.util.concurrent.TimeUnit;
 
 import javax.inject.Singleton;
 
-import cl.nelsonmc.indicadores.domain.repository.RemoteData;
+import cl.nelsonmc.indicadores.domain.repository.FindicRemoteData;
+import cl.nelsonmc.indicadores.domain.repository.IndicadoresClRemoteData;
 import dagger.Module;
 import dagger.Provides;
 import okhttp3.OkHttpClient;
@@ -14,7 +15,8 @@ import retrofit2.converter.gson.GsonConverterFactory;
 
 @Module
 public class RetrofitModule {
-    private static final String BASE_URL = "https://mindicador.cl/";
+    private static final String FINDIC_BASE_URL = "https://findic.cl/";
+    private static final String INDICADORES_CL_BASE_URL = "https://indicadores.cl/";
 
     @Singleton
     @Provides
@@ -39,18 +41,29 @@ public class RetrofitModule {
 
     @Singleton
     @Provides
-    Retrofit provideRetrofit(OkHttpClient client,GsonConverterFactory gsonConverterFactory,RxJava2CallAdapterFactory rxJava2CallAdapterFactory){
-        return  new Retrofit.Builder()
-                .baseUrl(BASE_URL)
-                .addConverterFactory(GsonConverterFactory.create())
-                .addCallAdapterFactory(rxJava2CallAdapterFactory)
-                .client(client)
-                .build();
+    FindicRemoteData provideFindicRemoteData(OkHttpClient client, GsonConverterFactory gsonConverterFactory,
+                                             RxJava2CallAdapterFactory rxJava2CallAdapterFactory) {
+        return createRetrofit(FINDIC_BASE_URL, client, gsonConverterFactory, rxJava2CallAdapterFactory)
+                .create(FindicRemoteData.class);
     }
 
     @Singleton
     @Provides
-    RemoteData provideWebClient(Retrofit retrofit){
-        return retrofit.create(RemoteData.class);
+    IndicadoresClRemoteData provideIndicadoresClRemoteData(OkHttpClient client,
+                                                            GsonConverterFactory gsonConverterFactory,
+                                                            RxJava2CallAdapterFactory rxJava2CallAdapterFactory) {
+        return createRetrofit(INDICADORES_CL_BASE_URL, client, gsonConverterFactory, rxJava2CallAdapterFactory)
+                .create(IndicadoresClRemoteData.class);
+    }
+
+    private Retrofit createRetrofit(String baseUrl, OkHttpClient client,
+                                    GsonConverterFactory gsonConverterFactory,
+                                    RxJava2CallAdapterFactory rxJava2CallAdapterFactory) {
+        return new Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .addConverterFactory(gsonConverterFactory)
+                .addCallAdapterFactory(rxJava2CallAdapterFactory)
+                .client(client)
+                .build();
     }
 }

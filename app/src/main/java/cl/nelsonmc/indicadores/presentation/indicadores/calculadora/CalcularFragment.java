@@ -60,7 +60,7 @@ public class CalcularFragment extends Fragment {
         }
 
         if (tipoData.equals("ivp") || tipoData.equals("ipc") || tipoData.equals("imacec")
-                || tipoData.equals("cobre") || tipoData.equals("desempleo")) {
+                || tipoData.equals("cobre") || tipoData.equals("desempleo") || tipoData.equals("ipsa")) {
             linearLayout.setVisibility(View.GONE);
         }
 
